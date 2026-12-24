@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>meSpeak</title>
+  <script src="mespeak.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 0 10px; }
+    textarea { width: 100%; height: 90px; box-sizing: border-box; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+    label { display: flex; flex-direction: column; font-size: 13px; }
+    input, select { margin-top: 4px; padding: 4px; }
+    .checks { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; font-size: 13px; }
+    .checks label { flex-direction: row; align-items: center; gap: 5px; }
+    button { padding: 8px 16px; cursor: pointer; margin-right: 5px; }
+  </style>
+</head>
+<body>
+
+  <textarea id="text">Never gonna give, you, up.</textarea>
+
+  <div>
+    <button onclick="speak()">Speak</button>
+    <button onclick="meSpeak.stop()">Stop</button>
+  </div>
+
+  <div class="grid">
+    <label>Voice
+      <select id="voice" onchange="changeVoice(this.value)">
+        <option value="ca">ca - Catalan</option>
+        <option value="cs">cs - Czech</option>
+        <option value="de">de - German</option>
+        <option value="el">el - Greek</option>
+        <option value="en/en">en - English</option>
+        <option value="en/en-n">en-n - English, regional</option>
+        <option value="en/en-rp">en-rp - English, regional</option>
+        <option value="en/en-sc">en-sc - English, Scottish</option>
+        <option value="en/en-us" selected>en-us - English, US</option>
+        <option value="en/en-wm">en-wm - English, regional</option>
+        <option value="eo">eo - Esperanto</option>
+        <option value="es">es - Spanish</option>
+        <option value="es-la">es-la - Spanish, Latin America</option>
+        <option value="fi">fi - Finnish</option>
+        <option value="fr">fr - French</option>
+        <option value="hu">hu - Hungarian</option>
+        <option value="it">it - Italian</option>
+        <option value="kn">kn - Kannada</option>
+        <option value="la">la - Latin</option>
+        <option value="lv">lv - Latvian</option>
+        <option value="nl">nl - Dutch</option>
+        <option value="pl">pl - Polish</option>
+        <option value="pt">pt - Portuguese, Brazil</option>
+        <option value="pt-pt">pt-pt - Portuguese, European</option>
+        <option value="ro">ro - Romanian</option>
+        <option value="sk">sk - Slovak</option>
+        <option value="sv">sv - Swedish</option>
+        <option value="tr">tr - Turkish</option>
+        <option value="zh">zh - Mandarin Chinese (Pinyin)</option>
+        <option value="zh-yue">zh-yue - Cantonese Chinese</option>
+      </select>
+    </label>
+
+    <label>Variant
+      <select id="variant">
+        <option value="">None</option>
+        <option value="f1">f1 (female 1)</option>
+        <option value="f2">f2 (female 2)</option>
+        <option value="f3">f3 (female 3)</option>
+        <option value="f4">f4 (female 4)</option>
+        <option value="f5">f5 (female 5)</option>
+        <option value="m1">m1 (male 1)</option>
+        <option value="m2">m2 (male 2)</option>
+        <option value="m3">m3 (male 3)</option>
+        <option value="m4">m4 (male 4)</option>
+        <option value="m5">m5 (male 5)</option>
+        <option value="m6">m6 (male 6)</option>
+        <option value="m7">m7 (male 7)</option>
+        <option value="croak">croak</option>
+        <option value="klatt">klatt</option>
+        <option value="klatt2">klatt2</option>
+        <option value="klatt3">klatt3</option>
+        <option value="whisper">whisper</option>
+        <option value="whisperf">whisperf (female)</option>
+      </select>
+    </label>
+
+    <label>Amplitude (0–200)
+      <input type="number" id="amplitude" value="100">
+    </label>
+
+    <label>Pitch (0–99)
+      <input type="number" id="pitch" value="50">
+    </label>
+
+    <label>Speed (80–450)
+      <input type="number" id="speed" value="175">
+    </label>
+
+    <label>Word gap (10ms)
+      <input type="number" id="wordgap" value="0">
+    </label>
+
+    <label>Volume (0.0–1.0)
+      <input type="number" id="volume" value="1" step="0.1" min="0" max="1">
+    </label>
+
+    <label>Linebreak
+      <input type="number" id="linebreak" value="0">
+    </label>
+
+    <label>Capitals (0, 1, 2, >2)
+      <input type="number" id="capitals" value="0">
+    </label>
+
+    <label>Punctuation chars
+      <input type="text" id="punct" placeholder="e.g. .,;?">
+    </label>
+  </div>
+
+  <div class="checks">
+    <label><input type="checkbox" id="punctAll"> Punct (all)</label>
+    <label><input type="checkbox" id="nostop"> Nostop</label>
+    <label><input type="checkbox" id="ssml"> SSML / HTML</label>
+    <label><input type="checkbox" id="utf16"> UTF-16</label>
+    <label><input type="checkbox" id="log"> Log</label>
+  </div>
+
+  <script>
+    meSpeak.loadConfig("mespeak_config.json");
+    meSpeak.loadVoice("voices/en/en-us.json");
+
+    function changeVoice(voice) {
+      meSpeak.loadVoice("voices/" + voice + ".json");
+    }
+
+    function speak() {
+      const punctText = document.getElementById("punct").value;
+      const punctAll = document.getElementById("punctAll").checked;
+
+      const options = {
+        amplitude: Number(document.getElementById("amplitude").value),
+        pitch: Number(document.getElementById("pitch").value),
+        speed: Number(document.getElementById("speed").value),
+        wordgap: Number(document.getElementById("wordgap").value),
+        volume: Number(document.getElementById("volume").value),
+        linebreak: Number(document.getElementById("linebreak").value),
+        capitals: Number(document.getElementById("capitals").value),
+        nostop: document.getElementById("nostop").checked,
+        ssml: document.getElementById("ssml").checked,
+        utf16: document.getElementById("utf16").checked,
+        log: document.getElementById("log").checked
+      };
+
+      const variant = document.getElementById("variant").value;
+      if (variant) options.variant = variant;
+
+      if (punctText) {
+        options.punct = punctText;
+      } else if (punctAll) {
+        options.punct = true;
+      }
+
+      meSpeak.speak(document.getElementById("text").value, options);
+    }
+  </script>
+
+</body>
+</html>
