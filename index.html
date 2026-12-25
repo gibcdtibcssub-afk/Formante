@@ -132,7 +132,7 @@
       meSpeak.loadVoice("voices/" + voice + ".json");
     }
 
-    function speak() {
+    function buildOptions() {
       const punctText = document.getElementById("punct").value;
       const punctAll = document.getElementById("punctAll").checked;
 
@@ -159,7 +159,40 @@
         options.punct = true;
       }
 
-      meSpeak.speak(document.getElementById("text").value, options);
+      return options;
+    }
+
+    function speak() {
+      meSpeak.speak(document.getElementById("text").value, buildOptions());
+    }
+
+    function downloadWav() {
+      const text = document.getElementById("text").value;
+      const options = buildOptions();
+
+      meSpeak.speak(text, options, function (success, wavData) {
+        if (!success || !wavData) {
+          alert("Synthesis failed — nothing to save.");
+          return;
+        }
+
+        // wavData is a binary string; convert it to bytes for a Blob
+        const bytes = new Uint8Array(wavData.length);
+        for (let i = 0; i < wavData.length; i++) {
+          bytes[i] = wavData.charCodeAt(i);
+        }
+
+        const blob = new Blob([bytes], { type: "audio/wav" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "mespeak.wav";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
     }
   </script>
 
